@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import OpenAI from 'openai';
+import { OpenAI } from 'openai';
 import { studioKnowledge } from '../assistant/knowledge.js';
 
 const router = Router();
