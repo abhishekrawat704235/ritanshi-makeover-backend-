@@ -1,22 +1,34 @@
-# Studio assistant
+# K2 studio chat
 
-The floating Studio Assistant supports English, Roman-script Hinglish and automatic language selection. It uses the studio's services, packages, FAQs and contact details.
+Copy `.env.example` to `.env` in the backend directory if you do not already have one. Set the three K2 variables in that file.
 
-## Local setup
+The IFM hosted quickstart lists these values
 
-1. In the backend directory, copy `.env.example` to `.env` if you do not already have one.
-2. Set `OPENAI_API_KEY` in the backend's `.env` to your OpenAI API key. Optionally set `OPENAI_MODEL` to a model available to your project. API usage is billed separately from ChatGPT.
-3. Run `npm run dev` in the backend directory.
-4. Run `npm run dev` in the frontend directory. Vite proxies `/api` to port 3000.
+```env
+K2_BASE_URL=https://api.ifm.ai/v1
+K2_MODEL=IFM/K2-Horizon-375B-A23B
+K2_API_KEY=your_ifm_api_key
+```
 
-Keep the API key in the backend environment. Do not put it in a `VITE_` variable.
+Use an IFM key from https://platform.ifm.ai/api-keys. Keep it in the backend environment.
 
-Without a key, or if the AI request fails, the endpoint uses a limited bilingual studio guide. The chat shows “Studio guide mode” for these replies. Messages sent to the AI service may be processed by OpenAI.
+Run `npm run dev` in both the backend and frontend directories. The frontend Vite server proxies `/api` to the backend on port 3000. For a deployed frontend, set `VITE_API_BASE_URL` to the deployed backend's API base URL before building.
 
-## Deployment
+The chat sends one message per request to `POST /api/chat`. The optional `language` field is `auto`, `english` or `hinglish`.
 
-Deploy the backend with its environment variables. Set the frontend's `VITE_API_BASE_URL` to the deployed backend's API base URL, for example `https://your-backend.example/api`, before building the frontend. Set `FRONTEND_ORIGIN` on the backend to the frontend origin.
+```js
+const response = await fetch('/api/chat', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ message: 'What bridal packages are available?' }),
+});
+const { reply, error } = await response.json();
+if (!response.ok) throw new Error(error || 'Chat unavailable');
+console.log(reply);
+```
 
-After editing frontend service, package, FAQ or contact data, run `npm run sync:assistant` from the backend directory and rebuild the backend.
+The server sends the studio prompt and the current visitor message to K2. The displayed chat history stays in the browser and is not sent to the model. Only the final answer is returned to the browser.
 
-OpenAI setup reference: https://developers.openai.com/api/docs/quickstart
+After changing the studio's services, packages, FAQs or contact information, run `npm run sync:assistant` in the backend and rebuild.
+
+Reference: https://docs.ifm.ai/docs/quickstart.md
